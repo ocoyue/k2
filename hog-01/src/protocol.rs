@@ -9,8 +9,9 @@ pub enum OrderRequest {
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum OrderResponse {
-    Accepted { order_id: u64 },
+    Accepted { order_id: u64,seq: u64, },
     InvalidRequest,
+
 }
 
 pub fn parse_request(frame: &[u8]) -> Result<OrderRequest, ()> {
@@ -47,19 +48,11 @@ pub fn parse_request(frame: &[u8]) -> Result<OrderRequest, ()> {
 // Codec：Response → 带换行符的字节消息
 pub fn encode_response(resp: &OrderResponse) -> Vec<u8> {
     match resp {
-        OrderResponse::Accepted { order_id } => format!("OK {order_id}\n").into_bytes(),
+        OrderResponse::Accepted { order_id,seq } => format!("OK {order_id} {seq}\n").into_bytes(),
         OrderResponse::InvalidRequest => b"ERR Invalid Request\n".to_vec(),
     }
 }
 
-// 模拟业务处理：不修改任何订单状态
-pub fn mock_handle(request: OrderRequest) -> OrderResponse {
-    match request {
-        OrderRequest::Add { order_id, .. } => OrderResponse::Accepted { order_id },
-
-        OrderRequest::Cancel { order_id } => OrderResponse::Accepted { order_id },
-    }
-}
 
 #[cfg(test)]
 mod tests {
@@ -90,11 +83,12 @@ mod tests {
     fn encode_accepted_response() {
         let response = OrderResponse::Accepted {
             order_id: 1001,
+            seq: 1,
         };
 
         assert_eq!(
             encode_response(&response),
-            b"OK 1001\n"
+            b"OK 1001 1\n"
         );
     }
 }

@@ -1,0 +1,16 @@
+connections = 4
+requests per connection = 50000
+warmup per connection = 1000
+
+========== Benchmark ==========
+total requests = 200000
+elapsed = 0.389 s
+throughput = 513919 req/s
+
+min   = 4534 ns
+avg   = 7316 ns
+p50   = 5820 ns
+p95   = 11271 ns
+p99   = 13389 ns
+p99.9 = 25273 ns
+max   = 138257 ns
